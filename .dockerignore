@@ -1,0 +1,11 @@
+.env*
+.git
+.gitignore
+.pre-commit-config.yaml
+.venv
+
+README.md
+
+example_tests
+example_test_di
+checks

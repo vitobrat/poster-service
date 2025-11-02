@@ -1,0 +1,44 @@
+services:
+  model:
+    container_name: model
+    build: 
+      context: ..
+      dockerfile: ./docker/Dockerfile
+      target: model_weights
+    restart: always
+    volumes:
+      - model_weights:/app/weights:rw
+    healthcheck:
+      test: ["CMD", "test", "-f", "weights/genres.onnx", "&&", "test", "-f", "weights/rotate.onnx"]
+      interval: 5m
+      timeout: 5s
+      retries: 5
+      start_period: 1m30s
+  
+  app:
+    container_name: app
+    build: 
+      context: ..
+      dockerfile: ./docker/Dockerfile
+      target: prod
+    restart: on-failure
+    networks:
+      - app_network
+    depends_on:
+      - model
+    ports:
+      - 8080:80
+    volumes:
+      - model_weights:/app/weights:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/poster/health_check"]
+      interval: 30s
+      timeout: 30s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  model_weights: 
+networks:
+  app_network:
+    
